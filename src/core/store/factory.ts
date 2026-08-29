@@ -96,7 +96,8 @@ export function createStoreBundle(
     default: {
       // ── Embedding service (only when enabled) ──
       let embeddingService: EmbeddingService | undefined;
-      if (config.embedding.enabled && config.embedding.provider !== "local" && config.embedding.apiKey) {
+      const localEmbedding = config.embedding.enabled && config.embedding.provider === "local";
+      if (config.embedding.enabled && config.embedding.provider !== "none" && (localEmbedding || config.embedding.apiKey)) {
         embeddingService = createEmbeddingService({
           provider: config.embedding.provider,
           baseUrl: config.embedding.baseUrl,
@@ -105,11 +106,13 @@ export function createStoreBundle(
           dimensions: config.embedding.dimensions,
           sendDimensions: config.embedding.sendDimensions,
           maxInputChars: config.embedding.maxInputChars,
+          ...(localEmbedding ? { modelPath: config.embedding.model || undefined, modelCacheDir: config.embedding.modelCacheDir } : {}),
         }, logger);
+        if (localEmbedding) embeddingService.startWarmup();
       }
 
       // dimensions from config (0 when provider="none" → vec0 deferred)
-      const dims = config.embedding.dimensions;
+      const dims = localEmbedding ? 768 : config.embedding.dimensions;
       const dbPath = path.join(options.dataDir, "vectors.db");
       const store = new VectorStore(dbPath, dims, logger);
 

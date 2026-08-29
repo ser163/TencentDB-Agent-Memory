@@ -291,7 +291,8 @@ export class StorePool {
     // Embedding service (远端 API, 如 OpenAI text-embedding)
     let embeddingService: EmbeddingService | undefined;
     const embCfg = this.memoryCfg.embedding;
-    if (embCfg.enabled && embCfg.provider !== "local" && embCfg.provider !== "none" && embCfg.apiKey) {
+    const localEmbedding = embCfg.enabled && embCfg.provider === "local";
+    if (embCfg.enabled && embCfg.provider !== "none" && (localEmbedding || embCfg.apiKey)) {
       embeddingService = createEmbeddingService({
         provider: embCfg.provider,
         baseUrl: embCfg.baseUrl,
@@ -299,10 +300,12 @@ export class StorePool {
         model: embCfg.model,
         dimensions: embCfg.dimensions,
         maxInputChars: embCfg.maxInputChars,
+        ...(localEmbedding ? { modelPath: embCfg.model || undefined, modelCacheDir: embCfg.modelCacheDir } : {}),
       }, this.logger as StoreLogger);
+      if (localEmbedding) embeddingService.startWarmup();
     }
 
-    const dims = embCfg.dimensions ?? 0;
+    const dims = localEmbedding ? 768 : (embCfg.dimensions ?? 0);
     const dbPath = this.getSqlitePath(instanceId);
     // 确保数据库目录存在（对于非 default instance）
     const dbDir = path.dirname(dbPath);

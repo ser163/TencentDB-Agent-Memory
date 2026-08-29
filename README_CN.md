@@ -521,3 +521,17 @@ export MEMORY_TENCENTDB_GATEWAY_API_KEY="<与 Gateway 同一份密钥>"
 </table>
 
 [MIT](./LICENSE) © TencentDB Agent Memory Team
+
+---
+
+## 🔌 本地 Embedding（离线，embeddinggemma-300m）
+
+Gateway 的召回默认走 **hybrid**（关键字 + 向量）策略；未配置 embedding 服务时，
+`/recall` 会报 `code 10001`。分支
+[`local-embedding`](https://github.com/ser163/TencentDB-Agent-Memory/tree/local-embedding)
+启用了**完全离线的本地 embedding**（`embeddinggemma-300m` Q8_0，跑在
+`node-llama-cpp` 上，无需 API key），恢复 `/recall` 与向量检索，Hermes 与
+Maka（经内置 MCP 桥）共用同一套 L0–L3 记忆。
+
+- 改动说明 / 部署步骤 / 验证: **[docs/local-embedding/README.zh-CN.md](./docs/local-embedding/README.zh-CN.md)**
+- English: **[docs/local-embedding/README.md](./docs/local-embedding/README.md)**

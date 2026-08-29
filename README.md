@@ -519,3 +519,17 @@ We welcome every kind of contribution — bug reports, feature ideas, doc fixes,
 </table>
 
 [MIT](./LICENSE) © TencentDB Agent Memory Team
+
+---
+
+## 🔌 Local Embedding (offline, embeddinggemma-300m)
+
+By default the Gateway's recall uses a **hybrid** (keyword + vector) strategy,
+which fails with `code 10001` when no embedding service is configured. Branch
+[`local-embedding`](https://github.com/ser163/TencentDB-Agent-Memory/tree/local-embedding)
+enables **fully offline local embedding** (`embeddinggemma-300m` Q8_0 via
+`node-llama-cpp`, no API key), restoring `/recall` and vector search for both
+Hermes and Maka (via the bundled MCP bridge).
+
+- What changed / how to deploy / verify: **[docs/local-embedding/README.md](./docs/local-embedding/README.md)**
+- 中文部署说明: **[docs/local-embedding/README.zh-CN.md](./docs/local-embedding/README.zh-CN.md)**
